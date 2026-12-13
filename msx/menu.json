@@ -1,0 +1,18 @@
+{
+  "headline": "NX Media",
+  "menu": [
+    {
+      "icon": "movie",
+      "label": "Открыть NX Media",
+      "data": {
+        "headline": "NX Media",
+        "items": [
+          {
+            "label": "Открыть веб-версию NX Media",
+            "action": "link:https://hamsek22-wq.github.io/NX-Media/"
+          }
+        ]
+      }
+    }
+  ]
+}
