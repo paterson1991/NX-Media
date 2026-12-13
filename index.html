@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>NX Media</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">NX</span><span>MEDIA</span></div>
+      <nav class="tabs" aria-label="Разделы">
+        <button class="tab active" data-view="home">Главная</button>
+        <button class="tab" data-view="movies">Фильмы</button>
+        <button class="tab" data-view="series">Сериалы</button>
+        <button class="tab" data-view="favorites">Избранное</button>
+      </nav>
+      <div class="status">МОЯ МЕДИАСТАНЦИЯ</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">ТВОЯ МЕДИАСТАНЦИЯ</p>
+          <h1>Вечер начинается<br><span>с NX Media</span></h1>
+          <p class="hero-text">Твоя коллекция фильмов и сериалов в одном месте.</p>
+          <button class="primary-btn focusable" id="openSource">＋ Добавить источник</button>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="orb"></div><div class="hero-nx">NX</div></div>
+      </section>
+
+      <section class="content-section">
+        <div class="section-heading">
+          <div><p class="eyebrow" id="sectionEyebrow">ТВОЯ КОЛЛЕКЦИЯ</p><h2 id="sectionTitle">Популярное</h2></div>
+          <span class="hint">← → навигация · OK выбрать</span>
+        </div>
+        <div class="cards" id="cards"></div>
+        <p class="empty hidden" id="emptyState">Здесь пока пусто. Добавь источник или выбери другой раздел.</p>
+      </section>
+    </main>
+
+    <footer><span>NX MEDIA <b>0.1</b></span><span>Концепт для LG webOS</span></footer>
+  </div>
+
+  <dialog id="sourceDialog">
+    <form method="dialog" class="dialog-card" id="sourceForm">
+      <button class="close" value="cancel" aria-label="Закрыть">×</button>
+      <p class="eyebrow">НАСТРОЙКА КОЛЛЕКЦИИ</p>
+      <h2>Добавить источник</h2>
+      <p>Вставь прямую ссылку на разрешённый к использованию видеофайл или поток.</p>
+      <label for="sourceUrl">Ссылка на видео</label>
+      <input id="sourceUrl" type="url" placeholder="https://example.com/video.mp4" autocomplete="url">
+      <label for="sourceName">Название</label>
+      <input id="sourceName" type="text" placeholder="Моё видео">
+      <div class="dialog-actions">
+        <button class="secondary-btn" value="cancel">Отмена</button>
+        <button class="primary-btn" id="saveSource" value="default">Сохранить</button>
+      </div>
+      <p class="small-note">Это стартовый прототип. Он не содержит встроенных фильмов или чужих каталогов.</p>
+    </form>
+  </dialog>
+
+  <dialog id="playerDialog" class="player-dialog">
+    <div class="player-wrap">
+      <button class="close player-close" id="closePlayer">×</button>
+      <video id="videoPlayer" controls playsinline></video>
+      <p id="playerMessage">Если воспроизведение не началось, проверь прямую ссылку и поддержку формата телевизором.</p>
+    </div>
+  </dialog>
+  <script src="script.js"></script>
+</body>
+</html>

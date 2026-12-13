@@ -1,0 +1,10 @@
+{
+  "id": "com.nxmedia.app",
+  "version": "0.1.0",
+  "vendor": "NX Media",
+  "type": "web",
+  "main": "index.html",
+  "title": "NX Media",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png"
+}
