@@ -6,9 +6,10 @@
     {id:"demo-4",title:"Вечерняя подборка",type:"Демонстрационная карточка",mark:"▶",kind:"series",demo:true}
   ];
   const movieServices = [
-    {id:"plex",title:"Plex",type:"Бесплатные фильмы и сериалы · с рекламой",mark:"P",kind:"movies",external:true,url:"https://watch.plex.tv/de"},
-    {id:"pluto",title:"Pluto TV",type:"Фильмы и тематические каналы · бесплатно",mark:"▶",kind:"movies",external:true,url:"https://pluto.tv/de"},
-    {id:"rakuten",title:"Rakuten TV Free",type:"Бесплатный раздел с рекламой",mark:"R",kind:"movies",external:true,url:"https://www.rakuten.tv/"},
+    {id:"wink",title:"Wink — Бесплатные фильмы",type:"Российский каталог · бесплатные подборки",mark:"W",kind:"movies",external:true,url:"https://wink.ru/free"},
+    {id:"tvigle",title:"Tvigle",type:"Бесплатные фильмы · Smart TV",mark:"T",kind:"movies",external:true,url:"https://www.tvigle.ru/collection/free-movies/"},
+    {id:"kinomail",title:"Кино Mail",type:"Фильмы с фильтром «Только бесплатные»",mark:"M",kind:"movies",external:true,url:"https://kino.mail.ru/"},
+    {id:"rutube",title:"RUTUBE",type:"Фильмы на официальных каналах",mark:"▶",kind:"movies",external:true,url:"https://rutube.ru/"},
   ];
   const cards=document.getElementById("cards"), tabs=[...document.querySelectorAll(".tab")];
   const sourceDialog=document.getElementById("sourceDialog"), playerDialog=document.getElementById("playerDialog"), video=document.getElementById("videoPlayer");
