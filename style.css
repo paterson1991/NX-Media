@@ -31,3 +31,15 @@ dialog{border:1px solid #34465f;border-radius:20px;background:#111b2c;color:whit
 .tv-toolbar.hidden{display:none!important}
 .poster img{max-width:70%;max-height:70%;object-fit:contain}
 @media(max-width:700px){.tv-toolbar{align-items:flex-start}.tv-filters{width:100%}.tv-filter{font-size:11px;padding:9px 12px}}
+
+/* In-app movie service viewer */
+.service-dialog{width:min(1200px,96vw);max-width:1200px;height:min(820px,92vh);max-height:92vh;padding:0;background:#08111e;border:1px solid #40536d;border-radius:16px;overflow:hidden}
+.service-wrap{height:100%;display:flex;flex-direction:column;padding:14px;gap:8px}
+.service-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f5f7fb}
+.service-buttons{display:flex;gap:8px}
+.service-buttons button{border:1px solid #40536d;background:#1b2c43;color:white;border-radius:9px;padding:9px 14px;cursor:pointer}
+#closeService{font-size:22px;padding:4px 14px}
+.service-note{font-size:11px;color:#91a0b8;margin:0}
+#serviceFrame{border:0;width:100%;flex:1;min-height:0;background:#000;border-radius:10px}
+.service-dialog::backdrop{background:#020611e8;backdrop-filter:blur(6px)}
+@media(max-width:700px){.service-wrap{padding:8px}.service-dialog{width:98vw;height:94vh}}
