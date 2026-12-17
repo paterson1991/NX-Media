@@ -5,6 +5,11 @@
     {id:"demo-3",title:"Зелёная планета",type:"Демонстрационная карточка",mark:"◈",kind:"series",demo:true},
     {id:"demo-4",title:"Вечерняя подборка",type:"Демонстрационная карточка",mark:"▶",kind:"series",demo:true}
   ];
+  const movieServices = [
+    {id:"plex",title:"Plex",type:"Бесплатные фильмы и сериалы · с рекламой",mark:"P",kind:"movies",external:true,url:"https://watch.plex.tv/de"},
+    {id:"pluto",title:"Pluto TV",type:"Фильмы и тематические каналы · бесплатно",mark:"▶",kind:"movies",external:true,url:"https://pluto.tv/de"},
+    {id:"rakuten",title:"Rakuten TV Free",type:"Бесплатный раздел с рекламой",mark:"R",kind:"movies",external:true,url:"https://www.rakuten.tv/"},
+  ];
   const cards=document.getElementById("cards"), tabs=[...document.querySelectorAll(".tab")];
   const sourceDialog=document.getElementById("sourceDialog"), playerDialog=document.getElementById("playerDialog"), video=document.getElementById("videoPlayer");
   const tvToolbar=document.getElementById("tvToolbar"), tvFilters=document.getElementById("tvFilters");
@@ -75,7 +80,7 @@
     document.getElementById("sectionEyebrow").textContent=titles[view][0];document.getElementById("sectionTitle").textContent=titles[view][1];
     tvToolbar.classList.toggle("hidden",view!=="tv");
     let list=allItems();
-    if(view==="movies")list=list.filter(x=>x.kind==="movies");
+    if(view==="movies")list=movieServices;
     if(view==="series")list=list.filter(x=>x.kind==="series");
     if(view==="favorites")list=list.filter(x=>favorites.includes(x.id));
     if(view==="tv"){
@@ -93,9 +98,9 @@
       else poster.textContent=view==="tv"?"📺":(item.mark||"▶");
       const info=document.createElement("div");info.className="card-info";
       const title=document.createElement("p");title.className="card-title";title.textContent=item.title;
-      const type=document.createElement("span");type.className="card-type";type.textContent=view==="tv"?(item.group||"Телеканал"):(item.demo?item.type:(item.kind==="series"?"Сериал":"Мой источник"));
+      const type=document.createElement("span");type.className="card-type";type.textContent=view==="tv"?(item.group||"Телеканал"):(item.external?item.type:(item.demo?item.type:(item.kind==="series"?"Сериал":"Мой источник")));
       info.append(title,type);el.append(poster,info);
-      el.addEventListener("click",()=>view==="tv"?play(item):item.demo?showDemoInfo():play(item));
+      el.addEventListener("click",()=>view==="tv"?play(item):item.external?window.location.assign(item.url):item.demo?showDemoInfo():play(item));
       el.addEventListener("contextmenu",e=>{if(view!=="tv"){e.preventDefault();toggleFavorite(item.id)}});
       cards.append(el);
     });
