@@ -63,12 +63,47 @@
   </dialog>
 
   <dialog id="playerDialog" class="player-dialog">
-    <div class="player-wrap">
-      <button class="close player-close" id="closePlayer">×</button>
-      <video id="videoPlayer" controls playsinline></video>
-      <p id="playerMessage">Если воспроизведение не началось, проверь прямую ссылку и поддержку формата телевизором.</p>
+    <div class="player-wrap nx-player">
+      <div class="nx-player-head"><div class="nx-player-title"><span class="brand-mark">NX</span><span id="nxPlayerTitle">NX MEDIA</span></div><button class="nx-player-close" id="closePlayer" aria-label="Закрыть">×</button></div>
+      <video id="videoPlayer" controls playsinline preload="metadata"></video>
+      <div class="nx-player-actions">
+        <button type="button" id="nxBack10">↶ 10 сек.</button>
+        <button type="button" id="nxPlayPause">▶ / Ⅱ</button>
+        <button type="button" id="nxForward10">10 сек. ↷</button>
+        <button type="button" id="nxMute">🔊 Звук</button>
+        <button type="button" id="nxFullscreen">⛶ Полный экран</button>
+      </div>
+      <p class="nx-player-hint" id="playerMessage">← → перемотка · ↑ ↓ громкость · OK пауза · BACK выход</p>
     </div>
   </dialog>
   <script src="script.js"></script>
+  <script>
+  (function(){
+    var v=document.getElementById('videoPlayer'), d=document.getElementById('playerDialog');
+    function seek(n){if(isFinite(v.duration))v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+n));}
+    document.getElementById('nxBack10').onclick=function(){seek(-10);};
+    document.getElementById('nxForward10').onclick=function(){seek(10);};
+    document.getElementById('nxPlayPause').onclick=function(){if(v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){});}else v.pause();};
+    document.getElementById('nxMute').onclick=function(){v.muted=!v.muted;this.textContent=v.muted?'🔇 Без звука':'🔊 Звук';};
+    document.getElementById('nxFullscreen').onclick=function(){
+      var el=v;
+      if(el.requestFullscreen){var p=el.requestFullscreen();if(p&&p.catch)p.catch(function(){});}
+      else if(el.webkitEnterFullscreen){el.webkitEnterFullscreen();}
+    };
+    v.addEventListener('play',function(){document.getElementById('nxPlayPause').textContent='Ⅱ Пауза';});
+    v.addEventListener('pause',function(){document.getElementById('nxPlayPause').textContent='▶ Продолжить';});
+    v.addEventListener('volumechange',function(){document.getElementById('nxMute').textContent=(v.muted||v.volume===0)?'🔇 Без звука':'🔊 Звук';});
+    d.addEventListener('close',function(){v.pause();});
+    document.addEventListener('keydown',function(e){
+      if(!d.open)return;
+      if(e.key==='ArrowLeft'){seek(-10);e.preventDefault();}
+      else if(e.key==='ArrowRight'){seek(10);e.preventDefault();}
+      else if(e.key==='ArrowUp'){v.volume=Math.min(1,v.volume+0.05);v.muted=false;e.preventDefault();}
+      else if(e.key==='ArrowDown'){v.volume=Math.max(0,v.volume-0.05);e.preventDefault();}
+      else if(e.key===' '||e.key==='Enter'||e.keyCode===415){if(e.target.tagName!=='BUTTON'){document.getElementById('nxPlayPause').click();e.preventDefault();}}
+      else if(e.keyCode===461||e.key==='Backspace'){document.getElementById('closePlayer').click();e.preventDefault();}
+    });
+  })();
+  </script>
 </body>
 </html>
