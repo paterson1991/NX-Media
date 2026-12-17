@@ -42,14 +42,26 @@
     const urls=tvCountry==="all"?TV_COUNTRIES.slice(1).map(x=>x.url):[selected.url];
     try{
       const batches=await Promise.all(urls.map(async(url,i)=>{
-        const response=await fetch(url,{cache:force?"no-store":"default"});
-        if(!response.ok)throw new Error("HTTP "+response.status);
-        const txt=await response.text();
-        return parseM3U(txt,tvCountry==="all"?TV_COUNTRIES[i+1].name:selected.name);
+        let response, lastError;
+        const attempts=[
+          url,
+          "https://api.allorigins.win/raw?url="+encodeURIComponent(url),
+          "https://corsproxy.io/?url="+encodeURIComponent(url)
+        ];
+        for(const candidate of attempts){
+          try{
+            response=await fetch(candidate,{cache:force?"no-store":"default"});
+            if(!response.ok)throw new Error("HTTP "+response.status);
+            const txt=await response.text();
+            if(!txt || (!txt.includes("#EXTM3U") && !txt.includes("#EXTINF")))throw new Error("Получен не M3U плейлист");
+            return parseM3U(txt,tvCountry==="all"?TV_COUNTRIES[i+1].name:selected.name);
+          }catch(err){lastError=err;}
+        }
+        throw lastError||new Error("Не удалось загрузить плейлист");
       }));
       const seen=new Set();tvChannels=batches.flat().filter(ch=>{const key=ch.title.toLowerCase()+"|"+ch.url;if(seen.has(key))return false;seen.add(key);return true;});
       tvLoaded=true;if(!tvChannels.length)tvError="В выбранном списке пока нет доступных каналов.";
-    }catch(err){tvChannels=[];tvError="Не удалось загрузить список. Проверь подключение к интернету и попробуй обновить каналы.";}
+    }catch(err){tvChannels=[];tvError="Не удалось получить плейлист. Возможно, телевизор блокирует внешний запрос или временно недоступен источник. Нажми «Обновить каналы» позже.";}
     tvLoading=false;render();
   }
   function renderFilters(){
