@@ -21,3 +21,13 @@ dialog{border:1px solid #34465f;border-radius:20px;background:#111b2c;color:whit
 .nx-player-hint{margin:13px 2px 0;color:#91a0b8;font-size:12px}
 .player-dialog::backdrop{background:#020611e8}
 @media(max-width:700px){.nx-player{padding:12px}.nx-player-actions{gap:7px}.nx-player-actions button{padding:9px 11px;font-size:12px}}
+
+/* Live TV section */
+.tv-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.tv-filters{display:flex;gap:8px;flex-wrap:wrap}
+.tv-filter{border:1px solid #34465f;background:#111d2e;color:#b9c8da;border-radius:999px;padding:10px 15px;font-weight:700;cursor:pointer}
+.tv-filter.active,.tv-filter:focus-visible{background:#69e0e8;color:#07111d;border-color:#69e0e8;outline:2px solid #fff;outline-offset:2px}
+.tv-refresh{border:1px solid #34465f!important;padding:10px 14px!important}
+.tv-toolbar.hidden{display:none!important}
+.poster img{max-width:70%;max-height:70%;object-fit:contain}
+@media(max-width:700px){.tv-toolbar{align-items:flex-start}.tv-filters{width:100%}.tv-filter{font-size:11px;padding:9px 12px}}
