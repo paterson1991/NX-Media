@@ -43,3 +43,9 @@ dialog{border:1px solid #34465f;border-radius:20px;background:#111b2c;color:whit
 #serviceFrame{border:0;width:100%;flex:1;min-height:0;background:#000;border-radius:10px}
 .service-dialog::backdrop{background:#020611e8;backdrop-filter:blur(6px)}
 @media(max-width:700px){.service-wrap{padding:8px}.service-dialog{width:98vw;height:94vh}}
+
+/* Movie search */
+.movie-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.movie-toolbar input{min-width:220px;flex:1;background:#0d1726;color:#f5f7fb;border:1px solid #34465f;border-radius:11px;padding:13px 15px}
+.movie-toolbar button{min-height:44px}
+.movie-toolbar.hidden{display:none!important}
