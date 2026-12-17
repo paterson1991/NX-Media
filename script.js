@@ -13,6 +13,8 @@
   ];
   const cards=document.getElementById("cards"), tabs=[...document.querySelectorAll(".tab")];
   const sourceDialog=document.getElementById("sourceDialog"), playerDialog=document.getElementById("playerDialog"), video=document.getElementById("videoPlayer");
+  const serviceDialog=document.getElementById("serviceDialog"), serviceFrame=document.getElementById("serviceFrame");
+  let activeServiceUrl="";
   const tvToolbar=document.getElementById("tvToolbar"), tvFilters=document.getElementById("tvFilters");
   const TV_COUNTRIES=[
     {id:"all",name:"⭐ Проверенные каналы",url:"https://DuckKota.github.io/iptv/playlists/best.m3u"},
@@ -101,7 +103,7 @@
       const title=document.createElement("p");title.className="card-title";title.textContent=item.title;
       const type=document.createElement("span");type.className="card-type";type.textContent=view==="tv"?(item.group||"Телеканал"):(item.external?item.type:(item.demo?item.type:(item.kind==="series"?"Сериал":"Мой источник")));
       info.append(title,type);el.append(poster,info);
-      el.addEventListener("click",()=>view==="tv"?play(item):item.external?window.location.assign(item.url):item.demo?showDemoInfo():play(item));
+      el.addEventListener("click",()=>view==="tv"?play(item):item.external?openService(item):item.demo?showDemoInfo():play(item));
       el.addEventListener("contextmenu",e=>{if(view!=="tv"){e.preventDefault();toggleFavorite(item.id)}});
       cards.append(el);
     });
@@ -109,6 +111,20 @@
     if(view==="tv"&&(tvLoading||tvError||!list.length))document.getElementById("emptyState").classList.remove("hidden");
     focusFirst();
   }
+  function openService(item){
+    activeServiceUrl=item.url;
+    document.getElementById("serviceTitle").textContent=item.title;
+    serviceFrame.src=item.url;
+    serviceDialog.showModal();
+  }
+  document.getElementById("closeService").addEventListener("click",()=>{
+    serviceFrame.src="about:blank";
+    serviceDialog.close();
+  });
+  document.getElementById("openServiceExternal").addEventListener("click",()=>{
+    if(activeServiceUrl)window.open(activeServiceUrl,"_blank");
+  });
+  serviceDialog.addEventListener("close",()=>{serviceFrame.src="about:blank";});
   function focusFirst(){const first=document.querySelector(".tab.active")||document.querySelector(".card");if(first)first.focus()}
   function showDemoInfo(){alert("Это демонстрационная карточка. Добавь собственную прямую ссылку через «Добавить источник», чтобы проверить воспроизведение.");}
   function toggleFavorite(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];save();render()}
@@ -175,7 +191,7 @@
   playerDialog.addEventListener("close",()=>{video.pause();video.removeAttribute("src");video.load()});
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"||e.key==="Backspace"){if(playerDialog.open){document.getElementById("closePlayer").click();e.preventDefault()}return}
-    if(playerDialog.open)return;
+    if(playerDialog.open||serviceDialog.open)return;
     if(["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"].includes(e.key)){
       const items=[...document.querySelectorAll(".tabs .tab, .tv-filters .tv-filter, .cards .card, #openSource, #tvRefresh")].filter(x=>x.offsetParent!==null);
       const current=items.indexOf(document.activeElement);if(current<0)return;
