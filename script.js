@@ -11,8 +11,6 @@
   const TV_COUNTRIES=[
     {id:"all",name:"⭐ Проверенные каналы",url:"https://DuckKota.github.io/iptv/playlists/best.m3u"},
     {id:"ru",name:"🇷🇺 Россия",url:"https://DuckKota.github.io/iptv/playlists/country/ru.m3u"},
-    {id:"at",name:"🇦🇹 Австрия",url:"https://DuckKota.github.io/iptv/playlists/country/at.m3u"},
-    {id:"de",name:"🇩🇪 Германия",url:"https://DuckKota.github.io/iptv/playlists/country/de.m3u"},
     {id:"int",name:"🌍 Мир",url:"https://DuckKota.github.io/iptv/playlists/best.m3u"}
   ];
   let view="home", sources=load("nxmedia-sources",[]), favorites=load("nxmedia-favorites",[]);
