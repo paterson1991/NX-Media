@@ -64,6 +64,19 @@
     </form>
   </dialog>
 
+  <dialog id="serviceDialog" class="service-dialog">
+    <div class="service-wrap">
+      <div class="service-head">
+        <strong id="serviceTitle">Просмотр</strong>
+        <div class="service-buttons">
+          <button type="button" id="openServiceExternal">Открыть отдельно</button>
+          <button type="button" id="closeService" aria-label="Закрыть">×</button>
+        </div>
+      </div>
+      <p class="service-note">Сервис загружается внутри NX Media. Если правообладатель запрещает встраивание, окно может остаться пустым.</p>
+      <iframe id="serviceFrame" title="Встроенный каталог фильмов" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </dialog>
   <dialog id="playerDialog" class="player-dialog">
     <div class="player-wrap nx-player">
       <div class="nx-player-head"><div class="nx-player-title"><span class="brand-mark">NX</span><span id="nxPlayerTitle">NX MEDIA</span></div><button class="nx-player-close" id="closePlayer" aria-label="Закрыть">×</button></div>
@@ -78,7 +91,7 @@
       <p class="nx-player-hint" id="playerMessage">← → перемотка · ↑ ↓ громкость · OK пауза · BACK выход</p>
     </div>
   </dialog>
-  <script src="script.js?v=ru-movies2"></script>
+  <script src="script.js?v=embed1"></script>
   <script>
   (function(){
     var v=document.getElementById('videoPlayer'), d=document.getElementById('playerDialog');
