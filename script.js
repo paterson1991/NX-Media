@@ -9,11 +9,11 @@
   const sourceDialog=document.getElementById("sourceDialog"), playerDialog=document.getElementById("playerDialog"), video=document.getElementById("videoPlayer");
   const tvToolbar=document.getElementById("tvToolbar"), tvFilters=document.getElementById("tvFilters");
   const TV_COUNTRIES=[
-    {id:"all",name:"Все каналы",url:"https://iptv-org.github.io/iptv/index.m3u"},
-    {id:"ru",name:"🇷🇺 Россия",url:"https://iptv-org.github.io/iptv/countries/ru.m3u"},
-    {id:"at",name:"🇦🇹 Австрия",url:"https://iptv-org.github.io/iptv/countries/at.m3u"},
-    {id:"de",name:"🇩🇪 Германия",url:"https://iptv-org.github.io/iptv/countries/de.m3u"},
-    {id:"int",name:"🌍 Мир",url:"https://iptv-org.github.io/iptv/countries/int.m3u"}
+    {id:"all",name:"⭐ Проверенные каналы",url:"https://DuckKota.github.io/iptv/playlists/best.m3u"},
+    {id:"ru",name:"🇷🇺 Россия",url:"https://DuckKota.github.io/iptv/playlists/country/ru.m3u"},
+    {id:"at",name:"🇦🇹 Австрия",url:"https://DuckKota.github.io/iptv/playlists/country/at.m3u"},
+    {id:"de",name:"🇩🇪 Германия",url:"https://DuckKota.github.io/iptv/playlists/country/de.m3u"},
+    {id:"int",name:"🌍 Мир",url:"https://DuckKota.github.io/iptv/playlists/best.m3u"}
   ];
   let view="home", sources=load("nxmedia-sources",[]), favorites=load("nxmedia-favorites",[]);
   let tvChannels=[], tvCountry="ru", tvLoaded=false, tvLoading=false, tvError="";
