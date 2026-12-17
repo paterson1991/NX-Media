@@ -108,12 +108,56 @@
   function focusFirst(){const first=document.querySelector(".tab.active")||document.querySelector(".card");if(first)first.focus()}
   function showDemoInfo(){alert("Это демонстрационная карточка. Добавь собственную прямую ссылку через «Добавить источник», чтобы проверить воспроизведение.");}
   function toggleFavorite(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];save();render()}
+  let activeHls=null;
+  function playerMessage(text){document.getElementById("playerMessage").textContent=text;}
   function play(item){
     if(!item.url){showDemoInfo();return}
+    if(activeHls){try{activeHls.destroy()}catch(e){}activeHls=null;}
+    video.pause();video.removeAttribute("src");video.load();
     document.getElementById("nxPlayerTitle").textContent=item.title||"NX MEDIA";
-    document.getElementById("playerMessage").textContent="← → перемотка · ↑ ↓ громкость · OK пауза · BACK выход";
-    video.src=item.url;playerDialog.showModal();video.play().catch(()=>{document.getElementById("playerMessage").textContent="Нажми ▶. Если поток не запускается, он может быть недоступен в твоём регионе или не поддерживаться телевизором.";});
+    playerMessage("Подключаем трансляцию…");
+    playerDialog.showModal();
+    const url=item.url;
+    const isHls=/\.m3u8(?:$|[?#])/i.test(url);
+    const isDash=/\.mpd(?:$|[?#])/i.test(url);
+    if(isDash){playerMessage("Этот поток использует DASH. Плеер LG в этой версии его не поддерживает. Выбери другой канал.");return;}
+    function startNative(){
+      video.src=url;
+      video.load();
+      const p=video.play();
+      if(p&&p.catch)p.catch(()=>playerMessage("Телевизор отклонил запуск. Нажми ▶ ещё раз или выбери другой канал."));
+    }
+    if(isHls && video.canPlayType("application/vnd.apple.mpegurl")){
+      startNative();
+    }else if(isHls && window.MediaSource){
+      loadHlsLibrary().then(Hls=>{
+        if(!Hls||!Hls.isSupported()){playerMessage("На этом телевизоре нет поддержки HLS через Media Source. Попробуй другой канал.");return;}
+        activeHls=new Hls({enableWorker:false});
+        activeHls.loadSource(url);activeHls.attachMedia(video);
+        activeHls.on(Hls.Events.MANIFEST_PARSED,()=>{const p=video.play();if(p&&p.catch)p.catch(()=>playerMessage("Поток загружен. Нажми ▶ для просмотра."));});
+        activeHls.on(Hls.Events.ERROR,(event,data)=>{if(data.fatal)playerMessage("Ошибка HLS-потока. Возможно, канал недоступен в регионе или вещатель ограничил доступ.");});
+      }).catch(()=>playerMessage("Не удалось загрузить HLS-модуль. Выбери другой канал."));
+    }else{
+      startNative();
+      if(!isHls)playerMessage("Этот канал не использует HLS. Если видео не начнётся, формат потока может не поддерживаться LG.");
+    }
   }
+  function loadHlsLibrary(){
+    return new Promise((resolve,reject)=>{
+      if(window.Hls){resolve(window.Hls);return;}
+      const script=document.createElement("script");
+      script.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
+      script.onload=()=>resolve(window.Hls);
+      script.onerror=reject;
+      document.head.appendChild(script);
+    });
+  }
+  video.addEventListener("error",()=>{
+    if(!playerDialog.open)return;
+    const code=video.error?video.error.code:0;
+    const messages={1:"Воспроизведение остановлено.",2:"Сетевая ошибка при загрузке потока.",3:"Телевизор не смог декодировать видео или аудио этого канала.",4:"Формат потока не поддерживается телевизором или ссылка недоступна."};
+    playerMessage(messages[code]||"Не удалось запустить поток. Попробуй другой канал.");
+  });
   tabs.forEach(t=>t.addEventListener("click",()=>{view=t.dataset.view;render();if(view==="tv"&&!tvLoaded)loadTV()}));
   document.getElementById("tvRefresh").addEventListener("click",()=>loadTV(true));
   document.getElementById("openSource").addEventListener("click",()=>sourceDialog.showModal());
