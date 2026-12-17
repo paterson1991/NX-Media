@@ -99,7 +99,7 @@
     list.forEach((item,i)=>{
       const el=document.createElement("button");el.className="card focusable";
       const poster=document.createElement("div");poster.className="poster p"+((i%4)+1);
-      if(view==="tv"&&item.logo){const img=document.createElement("img");img.src=item.logo;img.alt="";img.loading="lazy";img.onerror=()=>{img.remove();poster.textContent="📺"};poster.append(img);}
+      if(item.logo&&(view==="tv"||item.rutubeId)){const img=document.createElement("img");img.src=item.logo;img.alt="";img.loading="lazy";img.onerror=()=>{img.remove();poster.textContent="📺"};poster.append(img);}
       else poster.textContent=view==="tv"?"📺":(item.mark||"▶");
       const info=document.createElement("div");info.className="card-info";
       const title=document.createElement("p");title.className="card-title";title.textContent=item.title;
