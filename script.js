@@ -5,17 +5,13 @@
     {id:"demo-3",title:"Зелёная планета",type:"Демонстрационная карточка",mark:"◈",kind:"series",demo:true},
     {id:"demo-4",title:"Вечерняя подборка",type:"Демонстрационная карточка",mark:"▶",kind:"series",demo:true}
   ];
-  const movieServices = [
-    {id:"wink",title:"Wink — Бесплатные фильмы",type:"Российский каталог · бесплатные подборки",mark:"W",kind:"movies",external:true,url:"https://wink.ru/free"},
-    {id:"tvigle",title:"Tvigle",type:"Бесплатные фильмы · Smart TV",mark:"T",kind:"movies",external:true,url:"https://www.tvigle.ru/collection/free-movies/"},
-    {id:"kinomail",title:"Кино Mail",type:"Фильмы с фильтром «Только бесплатные»",mark:"M",kind:"movies",external:true,url:"https://kino.mail.ru/"},
-    {id:"rutube",title:"RUTUBE",type:"Фильмы на официальных каналах",mark:"▶",kind:"movies",external:true,url:"https://rutube.ru/"},
-  ];
+  let movieItems=[], movieLoading=false, movieError="";
   const cards=document.getElementById("cards"), tabs=[...document.querySelectorAll(".tab")];
   const sourceDialog=document.getElementById("sourceDialog"), playerDialog=document.getElementById("playerDialog"), video=document.getElementById("videoPlayer");
   const serviceDialog=document.getElementById("serviceDialog"), serviceFrame=document.getElementById("serviceFrame");
   let activeServiceUrl="";
   const tvToolbar=document.getElementById("tvToolbar"), tvFilters=document.getElementById("tvFilters");
+  const movieToolbar=document.getElementById("movieToolbar"), movieSearch=document.getElementById("movieSearch");
   const TV_COUNTRIES=[
     {id:"all",name:"⭐ Проверенные каналы",url:"https://DuckKota.github.io/iptv/playlists/best.m3u"},
     {id:"ru",name:"🇷🇺 Россия",url:"https://DuckKota.github.io/iptv/playlists/country/ru.m3u"},
@@ -82,8 +78,14 @@
     const titles={home:["ТВОЯ КОЛЛЕКЦИЯ","Популярное"],movies:["КАТАЛОГ","Фильмы"],series:["КАТАЛОГ","Сериалы"],favorites:["СОХРАНЁННОЕ","Избранное"],tv:["БЕСПЛАТНЫЕ ОТКРЫТЫЕ ПОТОКИ","Телеканалы"]};
     document.getElementById("sectionEyebrow").textContent=titles[view][0];document.getElementById("sectionTitle").textContent=titles[view][1];
     tvToolbar.classList.toggle("hidden",view!=="tv");
+    movieToolbar.classList.toggle("hidden",view!=="movies");
     let list=allItems();
-    if(view==="movies")list=movieServices;
+    if(view==="movies"){
+      list=movieItems;
+      if(movieLoading){document.getElementById("emptyState").textContent="Ищем видео на RUTUBE…";list=[];}
+      else if(movieError){document.getElementById("emptyState").textContent=movieError;list=[];}
+      else if(!movieItems.length){document.getElementById("emptyState").textContent="Введи название фильма и нажми «Найти»." ;list=[];}
+    }
     if(view==="series")list=list.filter(x=>x.kind==="series");
     if(view==="favorites")list=list.filter(x=>favorites.includes(x.id));
     if(view==="tv"){
@@ -103,13 +105,47 @@
       const title=document.createElement("p");title.className="card-title";title.textContent=item.title;
       const type=document.createElement("span");type.className="card-type";type.textContent=view==="tv"?(item.group||"Телеканал"):(item.external?item.type:(item.demo?item.type:(item.kind==="series"?"Сериал":"Мой источник")));
       info.append(title,type);el.append(poster,info);
-      el.addEventListener("click",()=>view==="tv"?play(item):item.external?openService(item):item.demo?showDemoInfo():play(item));
+      el.addEventListener("click",()=>view==="tv"?play(item):item.rutubeId?openRutube(item):item.external?openService(item):item.demo?showDemoInfo():play(item));
       el.addEventListener("contextmenu",e=>{if(view!=="tv"){e.preventDefault();toggleFavorite(item.id)}});
       cards.append(el);
     });
     document.getElementById("emptyState").classList.toggle("hidden",list.length>0);
     if(view==="tv"&&(tvLoading||tvError||!list.length))document.getElementById("emptyState").classList.remove("hidden");
     focusFirst();
+  }
+  async function searchMovies(query){
+    const q=(query||"").trim();
+    if(!q){movieError="Введи название фильма для поиска.";movieItems=[];render();return;}
+    movieLoading=true;movieError="";movieItems=[];render();
+    const api="https://rutube.ru/api/search/video/?query="+encodeURIComponent(q)+"&page=1&limit=24";
+    const candidates=[api,"https://api.allorigins.win/raw?url="+encodeURIComponent(api),"https://corsproxy.io/?url="+encodeURIComponent(api)];
+    let data=null,lastError=null;
+    for(const url of candidates){
+      try{
+        const response=await fetch(url,{cache:"no-store"});
+        if(!response.ok)throw new Error("HTTP "+response.status);
+        data=await response.json();
+        if(data&&Array.isArray(data.results))break;
+        data=null;throw new Error("Некорректный ответ каталога");
+      }catch(err){lastError=err;}
+    }
+    if(!data){movieError="Не удалось загрузить каталог RUTUBE. Возможно, телевизор блокирует запрос. Попробуй позже.";movieLoading=false;render();return;}
+    const seen=new Set();
+    movieItems=(data.results||[]).map(v=>{
+      const id=String(v.id||v.video_id||"");
+      if(!/^[a-z0-9]{32}$/i.test(id)||seen.has(id))return null;
+      seen.add(id);
+      return {id:"rutube-"+id,rutubeId:id,title:v.title||"Видео RUTUBE",type:v.author&&v.author.name?v.author.name:"RUTUBE",mark:"▶",kind:"movies",logo:v.thumbnail_url||v.thumbnail||""};
+    }).filter(Boolean);
+    movieLoading=false;
+    if(!movieItems.length)movieError="По этому запросу ничего не найдено. Попробуй другое название.";
+    render();
+  }
+  function openRutube(item){
+    activeServiceUrl="https://rutube.ru/play/embed/"+item.rutubeId;
+    document.getElementById("serviceTitle").textContent=item.title;
+    serviceFrame.src=activeServiceUrl;
+    serviceDialog.showModal();
   }
   function openService(item){
     activeServiceUrl=item.url;
@@ -178,7 +214,10 @@
     const messages={1:"Воспроизведение остановлено.",2:"Сетевая ошибка при загрузке потока.",3:"Телевизор не смог декодировать видео или аудио этого канала.",4:"Формат потока не поддерживается телевизором или ссылка недоступна."};
     playerMessage(messages[code]||"Не удалось запустить поток. Попробуй другой канал.");
   });
-  tabs.forEach(t=>t.addEventListener("click",()=>{view=t.dataset.view;render();if(view==="tv"&&!tvLoaded)loadTV()}));
+  tabs.forEach(t=>t.addEventListener("click",()=>{view=t.dataset.view;render();if(view==="tv"&&!tvLoaded)loadTV();if(view==="movies"&&!movieItems.length&&!movieLoading)searchMovies("короткометражный фильм")}));
+  document.getElementById("movieSearchButton").addEventListener("click",()=>searchMovies(movieSearch.value));
+  document.getElementById("moviePopular").addEventListener("click",()=>{movieSearch.value="короткометражный фильм";searchMovies(movieSearch.value)});
+  movieSearch.addEventListener("keydown",e=>{if(e.key==="Enter")searchMovies(movieSearch.value)});
   document.getElementById("tvRefresh").addEventListener("click",()=>loadTV(true));
   document.getElementById("openSource").addEventListener("click",()=>sourceDialog.showModal());
   document.getElementById("saveSource").addEventListener("click",e=>{
