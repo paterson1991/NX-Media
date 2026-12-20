@@ -38,9 +38,9 @@
           <span class="hint">← → навигация · OK выбрать</span>
         </div>
         <div class="movie-toolbar hidden" id="movieToolbar">
-          <input id="movieSearch" type="text" placeholder="Поиск фильма на RUTUBE" autocomplete="off">
+          <input id="movieSearch" type="text" placeholder="Поиск фильма в Internet Archive" autocomplete="off">
           <button class="secondary-btn" id="movieSearchButton" onclick="window.nxRunMovieSearch(document.getElementById('movieSearch').value)">Найти</button>
-          <button class="secondary-btn" id="moviePopular" onclick="document.getElementById('movieSearch').value='короткометражный фильм'; window.nxRunMovieSearch(document.getElementById('movieSearch').value)">Популярное</button>
+          <button class="secondary-btn" id="moviePopular" onclick="document.getElementById('movieSearch').value='The General'; window.nxRunMovieSearch(document.getElementById('movieSearch').value)">Классика кино</button>
         </div>
         <div class="tv-toolbar hidden" id="tvToolbar"><div class="tv-filters" id="tvFilters"></div><button class="secondary-btn tv-refresh" id="tvRefresh">↻ Обновить каналы</button></div>
         <div class="cards" id="cards"></div>
@@ -96,7 +96,7 @@
       <p class="nx-player-hint" id="playerMessage">← → перемотка · ↑ ↓ громкость · OK пауза · BACK выход</p>
     </div>
   </dialog>
-  <script src="script.js?v=rutube7"></script>
+  <script src="script.js?v=archive1"></script>
   <script>
   (function(){
     var v=document.getElementById('videoPlayer'), d=document.getElementById('playerDialog');
