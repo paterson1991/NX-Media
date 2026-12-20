@@ -116,27 +116,33 @@
   async function searchMovies(query){
     const q=(query||"").trim();
     if(!q){movieError="Введи название фильма для поиска.";movieItems=[];render();return;}
-    movieLoading=true;movieError="";movieItems=[];render();
+    movieLoading=true;movieError="Подключаемся к каталогу RUTUBE…";movieItems=[];render();
     const api="https://rutube.ru/api/search/video/?query="+encodeURIComponent(q)+"&page=1&limit=24&format=json";
     const candidates=[
       api,
       "https://api.allorigins.win/raw?url="+encodeURIComponent(api),
       "https://corsproxy.io/?url="+encodeURIComponent(api)
     ];
-    let data=null,lastError=null;
-    for(const url of candidates){
+    let data=null;
+    for(let i=0;i<candidates.length;i++){
+      movieError=i===0?"Запрашиваем RUTUBE…":("Пробуем резервный способ подключения ("+i+"/2)…");
+      render();
+      let timer=null;
       try{
-        const response=await fetch(url,{cache:"no-store",headers:{"Accept":"application/json, text/plain, */*"}});
+        const request=fetch(candidates[i],{cache:"no-store",headers:{"Accept":"application/json, text/plain, */*"}});
+        const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Тайм-аут")),9000);});
+        const response=await Promise.race([request,timeout]);
+        clearTimeout(timer);
         if(!response.ok)throw new Error("HTTP "+response.status);
         const parsed=await response.json();
         const payload=parsed&&parsed.data&&Array.isArray(parsed.data.results)?parsed.data:parsed;
-        if(!payload||!Array.isArray(payload.results))throw new Error("В ответе нет массива results");
+        if(!payload||!Array.isArray(payload.results))throw new Error("Неизвестный формат ответа");
         data=payload;
         break;
-      }catch(err){lastError=err;}
+      }catch(err){if(timer)clearTimeout(timer);}
     }
     if(!data){
-      movieError="Поиск RUTUBE сейчас недоступен: телевизор не получил ответ каталога. Проверь интернет и попробуй ещё раз.";
+      movieError="RUTUBE не ответил за отведённое время. Возможно, сеть телевизора или сам сервис блокирует запрос. Попробуй позже.";
       movieLoading=false;render();return;
     }
     const seen=new Set();
@@ -153,18 +159,11 @@
       if(!/^[a-f0-9]{32}$/.test(id)||seen.has(id))return null;
       seen.add(id);
       const author=v.author&&typeof v.author==="object"?(v.author.name||v.author.title):"";
-      return {
-        id:"rutube-"+id,
-        rutubeId:id,
-        title:v.title||entry.title||"Видео RUTUBE",
-        type:author||"RUTUBE",
-        mark:"▶",
-        kind:"movies",
-        logo:v.thumbnail_url||v.thumbnail||v.picture||entry.thumbnail_url||""
-      };
+      return {id:"rutube-"+id,rutubeId:id,title:v.title||entry.title||"Видео RUTUBE",type:author||"RUTUBE",mark:"▶",kind:"movies",logo:v.thumbnail_url||v.thumbnail||v.picture||entry.thumbnail_url||""};
     }).filter(Boolean);
     movieLoading=false;
-    if(!movieItems.length)movieError="RUTUBE ответил, но в выдаче нет подходящих видеороликов. Попробуй более точное название.";
+    if(!movieItems.length)movieError="RUTUBE ответил, но не вернул подходящих видеороликов по этому запросу.";
+    else movieError="";
     render();
   }
   function openRutube(item){
