@@ -186,7 +186,7 @@
     if(activeServiceUrl)window.open(activeServiceUrl,"_blank");
   });
   serviceDialog.addEventListener("close",()=>{serviceFrame.src="about:blank";});
-  function focusFirst(){const first=document.querySelector(".tab.active")||document.querySelector(".card");if(first)first.focus()}
+  function focusFirst(){const first=view==="movies"?movieSearch:(document.querySelector(".tab.active")||document.querySelector(".card"));if(first)first.focus()}
   function showDemoInfo(){alert("Это демонстрационная карточка. Добавь собственную прямую ссылку через «Добавить источник», чтобы проверить воспроизведение.");}
   function toggleFavorite(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];save();render()}
   let activeHls=null;
@@ -257,7 +257,7 @@
     if(e.key==="Escape"||e.key==="Backspace"){if(playerDialog.open){document.getElementById("closePlayer").click();e.preventDefault()}return}
     if(playerDialog.open||serviceDialog.open)return;
     if(["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"].includes(e.key)){
-      const items=[...document.querySelectorAll(".tabs .tab, .tv-filters .tv-filter, .cards .card, #openSource, #tvRefresh")].filter(x=>x.offsetParent!==null);
+      const items=[...document.querySelectorAll(".tabs .tab, .movie-toolbar input, .movie-toolbar button, .tv-filters .tv-filter, .cards .card, #openSource, #tvRefresh")].filter(x=>x.offsetParent!==null);
       const current=items.indexOf(document.activeElement);if(current<0)return;
       const step=e.key==="ArrowRight"||e.key==="ArrowDown"?1:-1;items[(current+step+items.length)%items.length].focus();e.preventDefault();
     }
