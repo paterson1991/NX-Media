@@ -240,9 +240,24 @@
     playerMessage(messages[code]||"Не удалось запустить поток. Попробуй другой канал.");
   });
   tabs.forEach(t=>t.addEventListener("click",()=>{view=t.dataset.view;render();if(view==="tv"&&!tvLoaded)loadTV();if(view==="movies"&&!movieItems.length&&!movieLoading)searchMovies("короткометражный фильм")}));
-  document.getElementById("movieSearchButton").addEventListener("click",()=>searchMovies(movieSearch.value));
-  document.getElementById("moviePopular").addEventListener("click",()=>{movieSearch.value="короткометражный фильм";searchMovies(movieSearch.value)});
-  movieSearch.addEventListener("keydown",e=>{if(e.key==="Enter")searchMovies(movieSearch.value)});
+  async function runMovieSearch(query){
+    const status=document.getElementById("emptyState");
+    status.classList.remove("hidden");
+    status.textContent="Запускаем поиск…";
+    try{
+      await searchMovies(query);
+    }catch(err){
+      movieLoading=false;
+      movieItems=[];
+      movieError="Ошибка JavaScript при запуске поиска: "+(err&&err.message?err.message:String(err));
+      status.textContent=movieError;
+      status.classList.remove("hidden");
+      try{render();}catch(renderError){status.textContent=movieError+" (ошибка отображения: "+renderError.message+")";}
+    }
+  }
+  document.getElementById("movieSearchButton").addEventListener("click",()=>runMovieSearch(movieSearch.value));
+  document.getElementById("moviePopular").addEventListener("click",()=>{movieSearch.value="короткометражный фильм";runMovieSearch(movieSearch.value)});
+  movieSearch.addEventListener("keydown",e=>{if(e.key==="Enter")runMovieSearch(movieSearch.value)});
   document.getElementById("tvRefresh").addEventListener("click",()=>loadTV(true));
   document.getElementById("openSource").addEventListener("click",()=>sourceDialog.showModal());
   document.getElementById("saveSource").addEventListener("click",e=>{
