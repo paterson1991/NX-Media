@@ -116,55 +116,69 @@
   async function searchMovies(query){
     const q=(query||"").trim();
     if(!q){movieError="Введи название фильма для поиска.";movieItems=[];render();return;}
-    movieLoading=true;movieError="Подключаемся к каталогу RUTUBE…";movieItems=[];render();
-    const api="https://rutube.ru/api/search/video/?query="+encodeURIComponent(q)+"&page=1&limit=24&format=json";
-    const candidates=[
-      api,
-      "https://api.allorigins.win/raw?url="+encodeURIComponent(api),
-      "https://corsproxy.io/?url="+encodeURIComponent(api)
-    ];
-    let data=null;
-    for(let i=0;i<candidates.length;i++){
-      movieError=i===0?"Запрашиваем RUTUBE…":("Пробуем резервный способ подключения ("+i+"/2)…");
-      render();
-      let timer=null;
-      try{
-        const request=fetch(candidates[i],{cache:"no-store",headers:{"Accept":"application/json, text/plain, */*"}});
-        const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Тайм-аут")),9000);});
-        const response=await Promise.race([request,timeout]);
-        clearTimeout(timer);
-        if(!response.ok)throw new Error("HTTP "+response.status);
-        const parsed=await response.json();
-        const payload=parsed&&parsed.data&&Array.isArray(parsed.data.results)?parsed.data:parsed;
-        if(!payload||!Array.isArray(payload.results))throw new Error("Неизвестный формат ответа");
-        data=payload;
-        break;
-      }catch(err){if(timer)clearTimeout(timer);}
-    }
-    if(!data){
-      movieError="RUTUBE не ответил за отведённое время. Возможно, сеть телевизора или сам сервис блокирует запрос. Попробуй позже.";
-      movieLoading=false;render();return;
-    }
-    const seen=new Set();
-    movieItems=(data.results||[]).map(entry=>{
-      const v=entry&&entry.object&&typeof entry.object==="object"?entry.object:entry;
-      const model=entry&&entry.content_type&&entry.content_type.model;
-      if(model&&model!=="video"&&model!=="clip")return null;
-      let rawId=v&&(v.video_id||v.id||v.uuid)||entry&&(entry.video_id||entry.id);
-      if(!rawId&&v&&typeof v.video_url==="string"){
-        const match=v.video_url.match(/(?:video|play\/embed)\/([a-f0-9-]{32,36})/i);
-        if(match)rawId=match[1];
+    movieLoading=true;movieError="Ищем фильмы в Internet Archive…";movieItems=[];render();
+    const clean=q.replace(/[+-!(){}\[\]^"~*?:\\\\]/g," ").replace(/\s+/g," ").trim();
+    const searchQuery='mediatype:movies AND (title:('+clean+'))';
+    const searchUrl="https://archive.org/advancedsearch.php?q="+encodeURIComponent(searchQuery)+"&fl[]=identifier&fl[]=title&fl[]=year&fl[]=description&rows=18&page=1&output=json";
+    try{
+      const response=await fetch(searchUrl,{cache:"no-store",headers:{"Accept":"application/json"}});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      const payload=await response.json();
+      const docs=payload&&payload.response&&Array.isArray(payload.response.docs)?payload.response.docs:[];
+      if(!docs.length){
+        movieError="В Internet Archive ничего не найдено по этому запросу. Попробуй английское название или более короткий запрос.";
+        movieLoading=false;render();return;
       }
-      const id=String(rawId||"").replace(/-/g,"").toLowerCase();
-      if(!/^[a-f0-9]{32}$/.test(id)||seen.has(id))return null;
-      seen.add(id);
-      const author=v.author&&typeof v.author==="object"?(v.author.name||v.author.title):"";
-      return {id:"rutube-"+id,rutubeId:id,title:v.title||entry.title||"Видео RUTUBE",type:author||"RUTUBE",mark:"▶",kind:"movies",logo:v.thumbnail_url||v.thumbnail||v.picture||entry.thumbnail_url||""};
-    }).filter(Boolean);
-    movieLoading=false;
-    if(!movieItems.length)movieError="RUTUBE ответил, но не вернул подходящих видеороликов по этому запросу.";
-    else movieError="";
-    render();
+      movieError="Найдено "+docs.length+" записей. Проверяем, какие фильмы можно воспроизвести…";render();
+      const results=[];
+      for(let i=0;i<docs.length;i+=4){
+        const batch=docs.slice(i,i+4);
+        const resolved=await Promise.all(batch.map(async doc=>{
+          try{
+            const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(doc.identifier),{cache:"no-store"});
+            if(!mr.ok)return null;
+            const meta=await mr.json();
+            const files=Array.isArray(meta.files)?meta.files:[];
+            const candidates=files.filter(file=>{
+              const name=String(file.name||"");
+              const format=String(file.format||"").toLowerCase();
+              return /\.(mp4|m4v|webm)$/i.test(name) && !/sample|trailer|preview|thumb/i.test(name) &&
+                (!file.source || file.source==="derivative" || format.includes("mpeg4") || format.includes("h.264"));
+            }).sort((x,y)=>{
+              const score=file=>{
+                const n=String(file.name||"").toLowerCase(), f=String(file.format||"").toLowerCase();
+                return (f.includes("mpeg4")?100:0)+(f.includes("h.264")?80:0)+(n.includes("512kb")?50:0)+(n.includes("_1")?2:0);
+              };
+              return score(y)-score(x);
+            });
+            if(!candidates.length)return null;
+            const chosen=candidates[0];
+            const title=(meta.metadata&&meta.metadata.title)||doc.title||"Фильм из Internet Archive";
+            const url="https://archive.org/download/"+encodeURIComponent(doc.identifier)+"/"+chosen.name.split("/").map(encodeURIComponent).join("/");
+            return {
+              id:"archive-"+doc.identifier,
+              title:title,
+              type:"Internet Archive"+(doc.year?" · "+doc.year:""),
+              kind:"movies",
+              mark:"▶",
+              logo:"https://archive.org/services/img/"+encodeURIComponent(doc.identifier),
+              url:url,
+              archiveId:doc.identifier
+            };
+          }catch(err){return null;}
+        }));
+        resolved.forEach(item=>{if(item)results.push(item);});
+      }
+      movieItems=results;
+      movieLoading=false;
+      movieError=movieItems.length?"":"Найдены записи, но в них не оказалось подходящих MP4/WebM-файлов для встроенного плеера.";
+      render();
+    }catch(err){
+      movieLoading=false;
+      movieItems=[];
+      movieError="Не удалось подключиться к Internet Archive. Проверь соединение и попробуй ещё раз.";
+      render();
+    }
   }
   function openRutube(item){
     activeServiceUrl="https://rutube.ru/play/embed/"+item.rutubeId;
