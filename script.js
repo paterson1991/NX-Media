@@ -117,28 +117,54 @@
     const q=(query||"").trim();
     if(!q){movieError="Введи название фильма для поиска.";movieItems=[];render();return;}
     movieLoading=true;movieError="";movieItems=[];render();
-    const api="https://rutube.ru/api/search/video/?query="+encodeURIComponent(q)+"&page=1&limit=24";
-    const candidates=[api,"https://api.allorigins.win/raw?url="+encodeURIComponent(api),"https://corsproxy.io/?url="+encodeURIComponent(api)];
+    const api="https://rutube.ru/api/search/video/?query="+encodeURIComponent(q)+"&page=1&limit=24&format=json";
+    const candidates=[
+      api,
+      "https://api.allorigins.win/raw?url="+encodeURIComponent(api),
+      "https://corsproxy.io/?url="+encodeURIComponent(api)
+    ];
     let data=null,lastError=null;
     for(const url of candidates){
       try{
-        const response=await fetch(url,{cache:"no-store"});
+        const response=await fetch(url,{cache:"no-store",headers:{"Accept":"application/json, text/plain, */*"}});
         if(!response.ok)throw new Error("HTTP "+response.status);
-        data=await response.json();
-        if(data&&Array.isArray(data.results))break;
-        data=null;throw new Error("Некорректный ответ каталога");
+        const parsed=await response.json();
+        const payload=parsed&&parsed.data&&Array.isArray(parsed.data.results)?parsed.data:parsed;
+        if(!payload||!Array.isArray(payload.results))throw new Error("В ответе нет массива results");
+        data=payload;
+        break;
       }catch(err){lastError=err;}
     }
-    if(!data){movieError="Не удалось загрузить каталог RUTUBE. Возможно, телевизор блокирует запрос. Попробуй позже.";movieLoading=false;render();return;}
+    if(!data){
+      movieError="Поиск RUTUBE сейчас недоступен: телевизор не получил ответ каталога. Проверь интернет и попробуй ещё раз.";
+      movieLoading=false;render();return;
+    }
     const seen=new Set();
-    movieItems=(data.results||[]).map(v=>{
-      const id=String(v.id||v.video_id||"");
-      if(!/^[a-z0-9]{32}$/i.test(id)||seen.has(id))return null;
+    movieItems=(data.results||[]).map(entry=>{
+      const v=entry&&entry.object&&typeof entry.object==="object"?entry.object:entry;
+      const model=entry&&entry.content_type&&entry.content_type.model;
+      if(model&&model!=="video"&&model!=="clip")return null;
+      let rawId=v&&(v.video_id||v.id||v.uuid)||entry&&(entry.video_id||entry.id);
+      if(!rawId&&v&&typeof v.video_url==="string"){
+        const match=v.video_url.match(/(?:video|play\/embed)\/([a-f0-9-]{32,36})/i);
+        if(match)rawId=match[1];
+      }
+      const id=String(rawId||"").replace(/-/g,"").toLowerCase();
+      if(!/^[a-f0-9]{32}$/.test(id)||seen.has(id))return null;
       seen.add(id);
-      return {id:"rutube-"+id,rutubeId:id,title:v.title||"Видео RUTUBE",type:v.author&&v.author.name?v.author.name:"RUTUBE",mark:"▶",kind:"movies",logo:v.thumbnail_url||v.thumbnail||""};
+      const author=v.author&&typeof v.author==="object"?(v.author.name||v.author.title):"";
+      return {
+        id:"rutube-"+id,
+        rutubeId:id,
+        title:v.title||entry.title||"Видео RUTUBE",
+        type:author||"RUTUBE",
+        mark:"▶",
+        kind:"movies",
+        logo:v.thumbnail_url||v.thumbnail||v.picture||entry.thumbnail_url||""
+      };
     }).filter(Boolean);
     movieLoading=false;
-    if(!movieItems.length)movieError="По этому запросу ничего не найдено. Попробуй другое название.";
+    if(!movieItems.length)movieError="RUTUBE ответил, но в выдаче нет подходящих видеороликов. Попробуй более точное название.";
     render();
   }
   function openRutube(item){
