@@ -253,7 +253,7 @@
     const messages={1:"Воспроизведение остановлено.",2:"Сетевая ошибка при загрузке потока.",3:"Телевизор не смог декодировать видео или аудио этого канала.",4:"Формат потока не поддерживается телевизором или ссылка недоступна."};
     playerMessage(messages[code]||"Не удалось запустить поток. Попробуй другой канал.");
   });
-  tabs.forEach(t=>t.addEventListener("click",()=>{view=t.dataset.view;render();if(view==="tv"&&!tvLoaded)loadTV();if(view==="movies"&&!movieItems.length&&!movieLoading)searchMovies("короткометражный фильм")}));
+  tabs.forEach(t=>t.addEventListener("click",()=>{view=t.dataset.view;render();if(view==="tv"&&!tvLoaded)loadTV();if(view==="movies"&&!movieItems.length&&!movieLoading)searchMovies("The General")}));
   async function runMovieSearch(query){
     const status=document.getElementById("emptyState");
     status.classList.remove("hidden");
