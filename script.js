@@ -255,8 +255,7 @@
       try{render();}catch(renderError){status.textContent=movieError+" (ошибка отображения: "+renderError.message+")";}
     }
   }
-  document.getElementById("movieSearchButton").addEventListener("click",()=>runMovieSearch(movieSearch.value));
-  document.getElementById("moviePopular").addEventListener("click",()=>{movieSearch.value="короткометражный фильм";runMovieSearch(movieSearch.value)});
+  window.nxRunMovieSearch=runMovieSearch;
   movieSearch.addEventListener("keydown",e=>{if(e.key==="Enter")runMovieSearch(movieSearch.value)});
   document.getElementById("tvRefresh").addEventListener("click",()=>loadTV(true));
   document.getElementById("openSource").addEventListener("click",()=>sourceDialog.showModal());
